@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>EOPT-Compliant Sales Invoice Generator (PH) · Open MSME</title>
+<meta name="description" content="A free, single-binary tool that issues Philippine Sales Invoices with every field the National Internal Revenue Code requires after the Ease of Paying Taxes Act, breaks out the VAT the way the invoice must show it, and hands out the serial numbers of your authorised ATP or registered-system series in order, each used exactly once.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> EOPT Sales Invoice <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tax &amp; compliance · Philippines</p>
+    <h1>Sales invoices with every mandated field, and a serial series that cannot repeat itself</h1>
+    <p class="lede">Since the Ease of Paying Taxes Act the <strong>invoice</strong> is the principal document for goods and for services alike — the Official Receipt is no longer it. This tool prices each invoice to the centavo, breaks out the VAT the way the invoice has to show it, refuses to issue one with a required field missing, and hands out the numbers of your authorised series one at a time, in order, never twice.</p>
+    <div class="who">
+      <span class="pill">Small sellers and service providers with no registered accounting system</span>
+      <span class="pill reg">RA 11976 · NIRC Sec. 113 and 237 · RR 7-2024 · ATP / CAS</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>It does three jobs that an invoice pad and a spreadsheet do badly.</p>
+
+    <p><strong>It will not let an invoice out with a mandated field missing.</strong> Before anything is recorded, the draft is checked against the fields the Code requires an invoice to carry — the date of the transaction, the quantity, the unit cost and a description of the goods or the nature of the service, your own registered name, address and TIN with its branch code, and the buyer's name, address and TIN once the sale is one that needs them. Each finding says what to fix and names the rule it rests on. Anything marked <em>fix</em> blocks the invoice; warnings and notes do not.</p>
+
+    <p><strong>It gets the VAT breakdown right.</strong> A VAT invoice does not show one number. It shows the sale split into its VATable, zero-rated and VAT-exempt parts, the VAT as a separate item, and the total due with the VAT inside it. The tool works the VAT <em>once, on the sum of the taxable lines</em> — not line by line, which would let the printed VAT drift a centavo per line away from the rate times the printed VATable sales. You say whether the prices you type already include VAT; it takes the tax out of them or adds it on top, and the three sale figures plus the VAT always add up to the total exactly.</p>
+
+    <p><strong>It controls the series.</strong> You register the run of numbers you are authorised to use — as printed at the foot of your booklet, or as stated on the certificate for a system you have registered. From then on the tool issues the next number and only the next number. It will not skip one, will not reuse one, will not issue a number outside the authorised range, and will not accept a second series whose numbers overlap one already registered for the same title and prefix.</p>
+
+    <p>Every number that leaves a series is accounted for. An issued invoice cannot be edited or deleted — only <strong>cancelled with a reason</strong>, keeping its number and its contents and dropping out of the sales totals, with the correction issued on the next number. A page wasted before any sale was written on it is recorded as <strong>spoiled</strong>, with a reason, so the run of numbers in the register has no unexplained hole. And a number must be dated no earlier than the number before it and no later than today, so the series reads in date order from the first page to the last.</p>
+
+    <p>On top of that: a register of every number used, filtered by series and period and downloadable as CSV; a period summary in the figures a sales book wants, naming the span of numbers used; and a reading of the whole data file on every load that reports any sequence, range, date-order or arithmetic fault, so a file edited by hand does not pass unnoticed.</p>
+
+    <h2>Who it's for</h2>
+    <p>Philippine MSMEs issuing invoices <strong>without a registered accounting system</strong>: sole proprietors, small traders, service providers, freelancers, professionals, small shops and small contractors — VAT-registered or not. The ones working from a printed booklet obtained under an Authority to Print, where the arithmetic is done by hand and the only record of the series is the stub.</p>
+    <p>If that is you, this tool is the arithmetic, the field check and the register. <strong>The printed page stays the invoice you give the buyer.</strong> See the honest limit below.</p>
+
+    <h2>The rules it implements</h2>
+
+    <h3>The invoice is now the principal document</h3>
+    <p>The <strong>Ease of Paying Taxes Act (Republic Act No. 11976)</strong> amended sections 113 and 237 of the National Internal Revenue Code so that the <strong>invoice</strong> is the document that evidences a sale of goods <em>and</em> a sale of services. The Official Receipt, which used to be the principal document for services, became a supplementary document. <strong>Revenue Regulations No. 7-2024</strong> implement the invoicing provisions, including the transitional arrangements for the receipt booklets that were already printed when the law took effect. Those transitional deadlines have their own dates and extensions; confirm the current position with your revenue district office rather than with this page.</p>
+    <p>Practically: for a service business, the old habit of issuing an OR on collection and treating it as the tax document no longer complies. The invoice is the document. That is the whole reason this tool exists.</p>
+
+    <h3>What a VAT invoice must show — Sec. 113(B)</h3>
+    <p>For a VAT-registered seller, section 113(B) of the Code requires the invoice to carry:</p>
+    <ul>
+      <li>a statement that the seller is a <strong>VAT-registered person</strong>, followed by the <strong>TIN</strong>;</li>
+      <li>the <strong>total amount</strong> the purchaser pays, with the <strong>VAT shown as a separate item</strong> — and where the sale mixes categories, a breakdown showing the VATable, zero-rated and VAT-exempt portions, with the sale marked <em>VAT-exempt sale</em> or <em>zero-rated sale</em> as the case may be;</li>
+      <li>the <strong>date of the transaction</strong>, the <strong>quantity</strong>, the <strong>unit cost</strong> and the <strong>description</strong> of the goods or the nature of the service;</li>
+      <li>in the case of sales of <strong>₱1,000 or more to a VAT-registered purchaser</strong>, the <strong>name, address and TIN of the purchaser</strong>.</li>
+    </ul>
+    <p>The tool enforces all four. The first three it fills in or blocks on. The fourth it applies exactly as written — only when <em>your</em> seller is VAT-registered, the <em>buyer</em> is marked VAT-registered, and the total reaches the threshold. Below it, a walk-in sale needs no buyer details and the tool does not ask for them. The ₱1,000 is an editable figure, for the reason given below.</p>
+
+    <h3>When an invoice must be issued at all — Sec. 237</h3>
+    <p>Section 237, as amended by RA 11976, requires an invoice for each sale of merchandise or service, and raised the amount at which it becomes mandatory for a non-VAT seller to <strong>₱500</strong>, with provision for that figure to be adjusted to its present value. Below it, an invoice must still be issued if the buyer asks for one, and the day's uninvoiced sales must be covered by an invoice once they reach that amount together. The tool states this as a note on a small sale; it is not a blocker, because the obligation turns on facts the tool cannot see.</p>
+
+    <h3>The VAT rate — Sec. 106 and 108</h3>
+    <p>Twelve per cent, on the gross selling price of goods and on the gross receipts from services. It is a parameter in the tool, not a constant in the arithmetic.</p>
+
+    <h3>Where the serial numbers come from — ATP and registered systems</h3>
+    <p>Principal invoices are either printed by a <strong>BIR-accredited printer under an Authority to Print</strong> — the regime set out in <strong>Revenue Regulations No. 18-2012</strong>, which is also where the serial range, the printer's details and the printer's accreditation number at the foot of the page come from — or they come out of a <strong>system the taxpayer has registered with the Bureau</strong>, for which the BIR issues an acknowledgement certificate. The tool asks which, records the authority number and its date, and keeps the printer's details with the series so a reprint carries them.</p>
+    <p>The <strong>non-VAT legend</strong> the tool can print, <em>THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX</em>, comes from RR 18-2012's rules on the receipts and invoices of non-VAT taxpayers. It is a switch, defaulting to on while you are non-VAT, because what a non-VAT invoice must say has moved more than once; confirm it is still asked of you.</p>
+
+    <h2>The honest limit: this tool is not registered with the BIR</h2>
+    <div class="note">
+      <p>A computerised system that issues principal invoices has to be <strong>registered by the taxpayer with the BIR</strong>, and the Bureau issues an acknowledgement certificate for that specific system in that specific business. Open MSME has not registered this tool, and <strong>cannot register it on your behalf</strong> — the registration belongs to the taxpayer, not to the software.</p>
+      <p>So unless <em>you</em> have registered this software as your own computerised system and hold the certificate for it, treat what the tool prints as a <strong>working copy for your records</strong>, and your <strong>ATP-printed booklet as the invoice you give the buyer</strong>. The tool says so, in a band across the top of every printed sheet, whenever the series it came from is an ATP series. It is the register, the arithmetic and the field check beside the booklet. That is a real job, and it is the job it claims.</p>
+    </div>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o eopt-compliant-sales-invoice-generator .
+./eopt-compliant-sales-invoice-generator
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./eopt-compliant-sales-invoice-generator -addr 127.0.0.1:20201 -data ~/invoices.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Fill in your business details under <strong>Business &amp; settings</strong> first — the registered name, the TIN <em>with its branch code</em>, the registered address, and whether you are VAT-registered. Then register your series under <strong>Series</strong>, copying the range and the authority number exactly as they are printed. After that, every invoice is three fields and a line or two.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your business details, your figures, your series and every number used from them. It is written with owner-only permissions, and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file. Keep <strong>one file per branch</strong>: a branch has its own TIN branch code and its own series.</p>
+    <p>Money never touches a binary float anywhere in this tool. Amounts are integer <strong>centavos</strong>, quantities are integer thousandths, rates are integer hundredths of a per cent, and all three travel between the page and the engine as decimal <em>strings</em>, so nothing on the way can turn ₱0.10 into 0.09999999.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, and no connection to the BIR or to anybody else. It files nothing on your behalf.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Pre-issue field check</h3>
+        <p>Every mandated field checked before a number is spent, each finding naming the rule behind it. Blockers stop the invoice; warnings and notes are yours to judge.</p>
+      </div>
+      <div class="feat">
+        <h3>VAT worked once, not per line</h3>
+        <p>Tax taken on the sum of the taxable lines, inclusive or exclusive prices, with the three sale figures and the VAT adding to the total exactly. Integer centavos throughout.</p>
+      </div>
+      <div class="feat">
+        <h3>Controlled series</h3>
+        <p>Next number only, never outside the authorised range, never twice, and no second series allowed to overlap the first. A double-click cannot issue two invoices: the page says which number it expects and the engine refuses if it has moved.</p>
+      </div>
+      <div class="feat">
+        <h3>Cancel, never delete</h3>
+        <p>An issued invoice is cancelled with a reason, keeps its number and contents, and leaves the sales totals. The correction goes on the next number.</p>
+      </div>
+      <div class="feat">
+        <h3>Spoiled pages accounted for</h3>
+        <p>A misprinted or torn page uses up its number with a reason recorded, so the register has no gap anybody has to explain later.</p>
+      </div>
+      <div class="feat">
+        <h3>Printable invoice sheet</h3>
+        <p>The whole document laid out as it should read — seller, buyer, lines, VAT breakdown, the <em>VAT-exempt</em> and <em>zero-rated</em> labels, the ATP and printer footnote — and it prints clean.</p>
+      </div>
+      <div class="feat">
+        <h3>Register and CSV</h3>
+        <p>Every number used, by series and by period, issued, cancelled and spoiled alike, as a table and as one CSV with the breakdown of each invoice.</p>
+      </div>
+      <div class="feat">
+        <h3>Period summary</h3>
+        <p>VATable sales, output VAT, zero-rated, exempt and total invoiced for a date range, with the span of numbers used in it, for your own sales book.</p>
+      </div>
+      <div class="feat">
+        <h3>Self-audit on load</h3>
+        <p>The data file is read back against the tool's own rules every time: out-of-sequence numbers, numbers outside their series, dates out of order, stored totals that no longer match their lines.</p>
+      </div>
+    </div>
+
+    <h2>Every figure, and where we stopped short</h2>
+    <p>Four figures drive the rules, and all four are editable in the interface, under the heading <strong>check current rules</strong>. They ship at their published values and the arithmetic follows whatever you set:</p>
+    <details class="assumptions">
+      <summary>The figures, and what each one is based on</summary>
+      <p><strong>VAT rate — 12%.</strong> NIRC sections 106 and 108.</p>
+      <p><strong>Buyer's details required from ₱1,000.</strong> NIRC section 113(B)(4), for a sale to a VAT-registered purchaser. Editable because thresholds in the Code are revisited, and because the tool cannot know when that has happened.</p>
+      <p><strong>Invoice mandatory from ₱500.</strong> NIRC section 237 as amended by RA 11976, which raised it from the long-standing ₱100 and provides for the figure to be adjusted to its present value. The adjusted figure, when it is set, will not be announced to this tool; change it here.</p>
+      <p><strong>Low-series warning at 50 numbers left.</strong> This tool's own convention, not anybody's rule. Far enough out to get a new booklet printed.</p>
+      <p><strong>The non-VAT legend.</strong> RR 18-2012 on the receipts and invoices of non-VAT taxpayers. A switch, not a constant, because the wording required of a non-VAT document has changed before.</p>
+      <p><strong>No penalty figures at all.</strong> The Code's compromise penalties for a missing or defective invoice are assessed by the Bureau against the facts, and we found no figure we could state as <em>your</em> exposure. The tool does not price non-compliance; it prevents the common causes of it.</p>
+      <p><strong>No transitional deadline is hard-coded.</strong> The dates for converting and consuming already-printed OR booklets under RR 7-2024 were extended at least once. Rather than ship a date that may already have passed or moved, the tool ships none and points you at your revenue district office.</p>
+      <p><strong>No TIN validation beyond its shape.</strong> Nine digits, with a three- or five-digit branch code, grouped as it is printed. Whether a TIN was issued to the person named is something only the BIR can answer, and the tool does not pretend to.</p>
+      <p><strong>Zero-rating is not decided here.</strong> The tool will mark a line zero-rated and print <em>ZERO-RATED SALE</em>, and it says plainly that whether a sale qualifies rests on your own supporting documents. No tool can read those.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This is a working tool, not legal or tax advice.</strong> It applies the named rules above to what you type in. It knows nothing else: a sale you did not enter cannot appear, a wrong figure stays wrong, and a series you typed incorrectly will control the wrong numbers.</p>
+      <p>It submits nothing, files nothing, and is connected to no government system. It is not registered with the BIR as a computerised accounting system and cannot be registered on your behalf — see the limit above.</p>
+      <p>Confirm the current rate, threshold, wording and transitional deadline with the <strong>Bureau of Internal Revenue</strong> or your revenue district office before you rely on anything here, and keep every copy of a cancelled invoice and every spoiled page with the booklet.</p>
+    </div>
+
+    <h2>Source</h2>
+    <p class="repo">MIT licensed, no dependencies outside the Go standard library:<br>
+      <code>github.com/Sreenivas-Sadhu-Prabhakara/eopt-compliant-sales-invoice-generator</code></p>
+    <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free, open-source tools for micro and small businesses in India and the Philippines.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

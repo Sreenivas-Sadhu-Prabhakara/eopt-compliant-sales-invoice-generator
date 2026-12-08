@@ -1,0 +1,18 @@
+# the built binary
+/eopt-compliant-sales-invoice-generator
+/eopt-compliant-sales-invoice-generator.exe
+
+# the invoice book — these are the owner's sales and customers, never commit them
+*-data.json
+*-data.json.tmp-*
+invoice-register.csv
+
+# scratch space for local test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

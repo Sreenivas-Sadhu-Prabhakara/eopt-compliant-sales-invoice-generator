@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>EOPT Sales Invoice Generator (PH) · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> EOPT Sales Invoice <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag datafile" id="data-file" title="Where your invoice book is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tax &amp; compliance · Philippines</p>
+    <h1>Sales invoices with every mandated field and a controlled series</h1>
+    <p class="lede">Since the Ease of Paying Taxes Act the invoice is the principal document for goods and services alike. This prices each invoice, breaks out the VAT the way the invoice must show it, refuses to issue one with a required field missing, and hands out the serial numbers of your authorised series one at a time, in order, never twice.</p>
+    <div class="who">
+      <span class="pill">Small sellers and service providers without a registered accounting system</span>
+      <span class="pill reg">RA 11976 · NIRC Sec. 113 and 237 · RR 7-2024</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="note" id="audit" hidden></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="new" aria-pressed="true">New invoice</button>
+    <button type="button" data-tab="register" aria-pressed="false">Invoice register</button>
+    <button type="button" data-tab="series" aria-pressed="false">Series</button>
+    <button type="button" data-tab="summary" aria-pressed="false">Sales summary</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Business &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── new invoice ───────── -->
+  <section class="card panel" id="panel-new">
+    <h2>New invoice</h2>
+    <p class="empty" id="new-empty" hidden>Before the first invoice: fill in your business details under <strong>Business &amp; settings</strong>, then register the serial numbers you are authorised to use under <strong>Series</strong>.</p>
+
+    <form id="draft" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="d-series">Series</label>
+          <select id="d-series"></select>
+        </div>
+        <div class="field">
+          <label for="d-date">Date of the transaction</label>
+          <div class="inp"><input type="date" id="d-date"></div>
+        </div>
+        <div class="field">
+          <label for="d-terms">Terms <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="d-terms" maxlength="60" placeholder="Cash, 30 days…"></div>
+        </div>
+      </div>
+      <p class="nextline">This invoice will take number <strong id="d-next">—</strong>. <span id="d-next-hint"></span></p>
+
+      <h3 class="sub">Sold to</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="d-buyer-name">Buyer's registered name</label>
+          <div class="inp"><input type="text" id="d-buyer-name" maxlength="200"></div>
+        </div>
+        <div class="field">
+          <label for="d-buyer-tin">Buyer's TIN</label>
+          <div class="inp"><input type="text" id="d-buyer-tin" maxlength="30" placeholder="000-000-000-00000" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="d-buyer-address">Buyer's address</label>
+        <div class="inp"><input type="text" id="d-buyer-address" maxlength="200"></div>
+      </div>
+      <p class="check vatonly"><label><input type="checkbox" id="d-buyer-vat"> The buyer is VAT-registered <span class="hint">name, address and TIN then become mandatory from ₱<span id="d-threshold"></span> up</span></label></p>
+
+      <h3 class="sub">Goods sold or services rendered</h3>
+      <p class="check vatonly"><label><input type="checkbox" id="d-inclusive" checked> The prices I type already include VAT</label></p>
+      <div class="tablewrap">
+        <table class="breakdown lines" id="d-lines">
+          <thead>
+            <tr>
+              <th>Description of goods or nature of service</th>
+              <th class="num">Quantity</th><th>Unit</th><th class="num">Unit price ₱</th><th class="num">Discount ₱</th>
+              <th class="vatonly">VAT</th><th class="num">Amount</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="btnrow tight"><button class="btn ghost" type="button" id="d-add-line">Add a line</button></div>
+
+      <div class="field">
+        <label for="d-note">Note on the invoice <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="d-note" maxlength="200"></div>
+      </div>
+    </form>
+
+    <div class="cols calc" id="d-result">
+      <div>
+        <h3 class="sub first">Check before issuing</h3>
+        <ul class="findings" id="d-findings"></ul>
+      </div>
+      <div>
+        <h3 class="sub first">What the invoice will show</h3>
+        <table class="breakdown" id="d-totals"><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="d-issue" disabled>Issue invoice</button>
+      <button class="btn ghost" type="button" id="d-clear">Clear the form</button>
+    </div>
+    <p class="note">Issuing is final. An issued invoice cannot be edited or deleted here, only cancelled with a reason, and its number is never used again.</p>
+  </section>
+
+  <!-- ───────── one invoice ───────── -->
+  <section class="card panel" id="panel-view" hidden>
+    <div id="sheet"></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="v-print">Print</button>
+      <button class="btn ghost" type="button" id="v-back">Back to the register</button>
+    </div>
+    <div class="inlineform" id="v-cancel-form" hidden>
+      <div class="field">
+        <label for="v-reason">Reason for cancelling <span class="hint">kept on the record with the invoice</span></label>
+        <div class="inp"><input type="text" id="v-reason" maxlength="200"></div>
+      </div>
+      <button class="btn ghost danger" type="button" id="v-cancel">Cancel this invoice</button>
+    </div>
+  </section>
+
+  <!-- ───────── register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>Invoice register</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="r-series">Series</label>
+        <select id="r-series"></select>
+      </div>
+      <div class="field">
+        <label for="r-from">From</label>
+        <div class="inp"><input type="date" id="r-from"></div>
+      </div>
+      <div class="field">
+        <label for="r-to">To</label>
+        <div class="inp"><input type="date" id="r-to"></div>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="r-table">
+        <thead><tr><th>Number</th><th>Date</th><th>Status</th><th>Buyer</th><th class="num">Total due</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="r-empty" hidden>No serial number has been used in this period.</p>
+    <div class="btnrow"><a class="btn ghost" id="r-csv" href="api/register.csv" download>Download as CSV</a></div>
+    <p class="note">Every number that has left a series is listed, including cancelled invoices and spoiled pages, so the run of numbers has no unexplained hole. Keep every copy of a cancelled invoice with the booklet.</p>
+  </section>
+
+  <!-- ───────── series ───────── -->
+  <section class="card panel" id="panel-series" hidden>
+    <h2>Authorised series</h2>
+    <div id="s-list"></div>
+    <p class="empty" id="s-empty" hidden>No series registered yet. Add the one printed at the foot of your invoice booklet.</p>
+
+    <h3 class="sub">Register a series</h3>
+    <form id="s-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="s-title">Title printed on the document</label>
+          <select id="s-title"></select>
+        </div>
+        <div class="field">
+          <label for="s-source">Where the numbers come from</label>
+          <select id="s-source">
+            <option value="atp">A booklet printed under an Authority to Print (ATP)</option>
+            <option value="cas">A system I have registered with the BIR myself</option>
+          </select>
+        </div>
+      </div>
+      <p class="note" id="s-cas-note" hidden>Choose this only if you have registered this software with the BIR as your computerised system and hold the Acknowledgement Certificate for it. Open MSME has not registered this tool with the BIR and cannot do so for you. Without that certificate, an invoice printed from here is a working copy and your printed booklet is the invoice.</p>
+      <div class="row3">
+        <div class="field">
+          <label for="s-prefix">Prefix <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="s-prefix" maxlength="10" placeholder="SI-"></div>
+        </div>
+        <div class="field">
+          <label for="s-from">First number</label>
+          <div class="inp"><input type="number" id="s-from" min="1" step="1"></div>
+        </div>
+        <div class="field">
+          <label for="s-to">Last number</label>
+          <div class="inp"><input type="number" id="s-to" min="1" step="1"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="s-width">Digits <span class="hint">zero-padded to; optional</span></label>
+          <div class="inp"><input type="number" id="s-width" min="0" max="14" step="1" placeholder="6"></div>
+        </div>
+        <div class="field">
+          <label for="s-authno" id="s-authno-label">ATP number</label>
+          <div class="inp"><input type="text" id="s-authno" maxlength="60"></div>
+        </div>
+        <div class="field">
+          <label for="s-authdate">Date issued</label>
+          <div class="inp"><input type="date" id="s-authdate"></div>
+        </div>
+      </div>
+      <div id="s-printer">
+        <div class="row2">
+          <div class="field">
+            <label for="s-pname">Printer's name <span class="hint">as at the foot of the booklet</span></label>
+            <div class="inp"><input type="text" id="s-pname" maxlength="200"></div>
+          </div>
+          <div class="field">
+            <label for="s-ptin">Printer's TIN</label>
+            <div class="inp"><input type="text" id="s-ptin" maxlength="30" inputmode="numeric"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="s-paddr">Printer's address</label>
+          <div class="inp"><input type="text" id="s-paddr" maxlength="200"></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="s-paccno">Printer's accreditation number</label>
+            <div class="inp"><input type="text" id="s-paccno" maxlength="60"></div>
+          </div>
+          <div class="field">
+            <label for="s-paccdate">Accreditation date</label>
+            <div class="inp"><input type="date" id="s-paccdate"></div>
+          </div>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Register the series</button></div>
+    </form>
+    <p class="note">Type the range exactly as it is printed on your booklet or stated on your certificate. The tool will never issue a number outside it, and will not accept a second series whose numbers overlap one already registered for the same title and prefix. Keep one data file per branch: each branch has its own series.</p>
+  </section>
+
+  <!-- ───────── summary ───────── -->
+  <section class="card panel" id="panel-summary" hidden>
+    <h2>Sales summary</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="m-from">From</label>
+        <div class="inp"><input type="date" id="m-from"></div>
+      </div>
+      <div class="field">
+        <label for="m-to">To</label>
+        <div class="inp"><input type="date" id="m-to"></div>
+      </div>
+    </div>
+    <div class="counts" id="m-counts"></div>
+    <table class="breakdown" id="m-table"><tbody></tbody></table>
+    <h3 class="sub">Numbers used in the period</h3>
+    <div id="m-spans"></div>
+    <p class="note">These are the totals of the invoices issued in the period, by transaction date, for your own sales book. Cancelled invoices and spoiled pages are counted but add nothing to sales. This is not a tax return and the tool files nothing.</p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Your business, as registered with the BIR</h2>
+    <form id="b-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="b-name">Registered name</label>
+          <div class="inp"><input type="text" id="b-name" maxlength="200"></div>
+        </div>
+        <div class="field">
+          <label for="b-trade">Trade name <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="b-trade" maxlength="200"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-tin">TIN with branch code <span class="hint">as on your Certificate of Registration</span></label>
+          <div class="inp"><input type="text" id="b-tin" maxlength="30" placeholder="000-000-000-00000" inputmode="numeric"></div>
+        </div>
+        <div class="field">
+          <label for="b-vat">Registration</label>
+          <select id="b-vat">
+            <option value="vat">VAT-registered</option>
+            <option value="nonvat">Non-VAT</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-address">Registered business address</label>
+        <div class="inp"><input type="text" id="b-address" maxlength="200"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save business details</button></div>
+    </form>
+    <p class="note">Invoices already issued keep the details they were issued under. A change here applies from the next invoice on.</p>
+
+    <h3 class="sub">Figures the rules turn on — check current rules</h3>
+    <p class="hint">These ship at the published values. Rates and thresholds are changed by law, and this tool has no way to know when that happens. If one has changed, change it here; the arithmetic and the checks follow your figure.</p>
+    <form id="p-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="p-vat">VAT rate <span class="hint">NIRC Sec. 106 and 108</span></label>
+          <div class="inp has-suf"><input type="text" id="p-vat" inputmode="decimal"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="p-buyer">Buyer's details required from <span class="hint">sale to a VAT-registered buyer, Sec. 113(B)(4)</span></label>
+          <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="p-buyer" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-min">Invoice mandatory from <span class="hint">non-VAT sellers, Sec. 237; adjusted for inflation by law</span></label>
+          <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="p-min" inputmode="decimal"></div>
+        </div>
+        <div class="field">
+          <label for="p-low">Warn when a series has this few numbers left <span class="hint">your own choice</span></label>
+          <div class="inp"><input type="number" id="p-low" min="0" max="100000" step="1"></div>
+        </div>
+      </div>
+      <p class="check"><label><input type="checkbox" id="p-legend"> While non-VAT, print “<span id="p-legend-text"></span>” on each invoice <span class="hint">carried over from RR 18-2012; confirm it is still asked of you</span></label></p>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save figures</button>
+        <button class="btn ghost" type="button" id="p-reset">Put back the published values</button>
+      </div>
+    </form>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your invoice book stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
