@@ -375,7 +375,7 @@ func TestWriteCSV(t *testing.T) {
 	if len(lines) != 4 {
 		t.Fatalf("want a header and three numbers, got %d lines:\n%s", len(lines), out.String())
 	}
-	if want := "Sales Invoice,OCN 1AU0000123456,SI-101,2026-03-02,issued,'=Lakbay Foods,,,1000.00,120.00,0.00,200.00,1320.00,"; lines[1] != want {
+	if want := "Sales Invoice,OCN 1AU0000123456,SI-101,2026-03-02,issued,'=Lakbay Foods,,,1000.00,120.00,0.00,200.00,1320.00,,,"; lines[1] != want {
 		t.Errorf("row 1 = %s\n   want %s", lines[1], want)
 	}
 	if !strings.Contains(lines[2], "cancelled,,,,0.00,0.00,0.00,0.00,0.00,Wrong amount") {
@@ -421,5 +421,99 @@ func TestBookRoundTripAndAudit(t *testing.T) {
 	back.Entries[3].Number = 105
 	if got := strings.Join(back.Audit(), "\n"); !strings.Contains(got, "out of sequence: SI-104 was expected") {
 		t.Errorf("audit should report the skipped number, got:\n%s", got)
+	}
+}
+
+func TestWithholdingLine(t *testing.T) {
+	b, s := newBook(t)
+	// ₱11,200.00 with VAT inside: ₱10,000.00 net of VAT.
+	draft := func(day string, w Withholding, rate string) Draft {
+		d := sale(t, day, "11200.00")
+		d.Withholding = w
+		if rate != "" {
+			r, err := ParsePercent(rate)
+			if err != nil {
+				t.Fatal(err)
+			}
+			d.CWTRate = r
+		}
+		return d
+	}
+
+	// The last day of the old rule asks nothing; the first day of the new one does.
+	old, err := b.Issue(s.ID, 101, draft("2026-10-15", "", ""), at("2026-12-28"))
+	if err != nil || old.Totals.CWT != 0 || old.Totals.NetPayable != 0 {
+		t.Fatalf("15 October: %+v %v", old.Totals, err)
+	}
+	p, _ := b.Preview(s.ID, draft("2026-10-16", "", ""), "2026-12-28")
+	if !p.Blocked || !hasFinding(p.Findings, Block, "withholds") {
+		t.Errorf("16 October without an answer must block: %+v", p.Findings)
+	}
+	for _, rate := range []string{"", "0", "51"} {
+		if p, _ := b.Preview(s.ID, draft("2026-10-16", WithholdingYes, rate), "2026-12-28"); !p.Blocked {
+			t.Errorf("yes at a rate of %q was accepted", rate)
+		}
+	}
+	if p, _ := b.Preview(s.ID, draft("2026-10-16", "maybe", ""), "2026-12-28"); !p.Blocked {
+		t.Error("an unknown answer was accepted")
+	}
+
+	no, err := b.Issue(s.ID, 102, draft("2026-10-16", WithholdingNo, "2"), at("2026-12-28"))
+	if err != nil || no.Totals.CWT != 0 || no.CWTRate != 0 {
+		t.Fatalf("no: %+v rate %v %v", no.Totals, no.CWTRate, err)
+	}
+	// 2% of ₱10,000.00 is ₱200.00; the buyer hands over ₱11,000.00.
+	yes, err := b.Issue(s.ID, 103, draft("2026-10-16", WithholdingYes, "2"), at("2026-12-28"))
+	if err != nil || yes.Totals.TotalDue != 1120000 || yes.Totals.CWT != 20000 || yes.Totals.NetPayable != 1100000 {
+		t.Fatalf("yes: %+v %v", yes.Totals, err)
+	}
+	// 1.5% of ₱333.33 net is 4.99995, rounded half up once to ₱5.00.
+	ex := Draft{Date: "2026-10-16", Withholding: WithholdingYes, CWTRate: 150, Lines: []Line{line(t, "Repair", "1", "333.33", Vatable)}}
+	if _, tot := Compute(ex, true, 1200); tot.CWT != 500 || tot.NetPayable != tot.TotalDue-500 {
+		t.Errorf("rounding: %+v", tot)
+	}
+	// A non-VAT seller's base is the whole total.
+	if _, tot := Compute(Draft{Withholding: WithholdingYes, CWTRate: 100, Lines: []Line{line(t, "Repair", "1", "1000", "")}}, false, 1200); tot.CWT != 1000 {
+		t.Errorf("non-VAT: %+v", tot)
+	}
+
+	if a := b.Audit(); len(a) != 0 {
+		t.Errorf("audit: %v", a)
+	}
+	var out bytes.Buffer
+	if err := b.WriteCSV(&out, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	rows := strings.Split(strings.TrimSpace(out.String()), "\n")
+	if !strings.HasSuffix(rows[0], ",less_creditable_withholding_tax,net_amount_payable") ||
+		!strings.HasSuffix(rows[1], ",,") || !strings.HasSuffix(rows[2], ",,") || !strings.HasSuffix(rows[3], ",200.00,11000.00") {
+		t.Errorf("csv:\n%s", out.String())
+	}
+}
+
+// An entry written by the version published before 22 December 2026, dated
+// after the rule began: it opens, keeps its figures, audits clean and is
+// saved back without new fields.
+func TestEntrySavedBeforeTheWithholdingLine(t *testing.T) {
+	const saved = `{"seriesId":"s1","number":101,"status":"issued","seller":{"registeredName":"Rosa","tradeName":"","tin":"123-456-789-000","address":"QC","vatRegistered":true},
+"amounts":["11200.00"],"totals":{"vatableSales":"10000.00","vat":"1200.00","zeroRatedSales":"0.00","exemptSales":"0.00","totalDue":"11200.00","vatRate":"12"},
+"reason":"","cancelledOn":"","recordedAt":"2026-11-03T10:00:00Z","date":"2026-11-03","buyer":{"name":"","tin":"","address":"","vatRegistered":false},
+"terms":"","pricesIncludeVat":true,"lines":[{"description":"Oil","unit":"","qty":"1","unitPrice":"11200.00","discount":"0.00","category":"vatable"}],"note":""}`
+	var e Entry
+	if err := json.Unmarshal([]byte(saved), &e); err != nil {
+		t.Fatal(err)
+	}
+	if e.Totals.TotalDue != 1120000 || e.Totals.CWT != 0 || e.Withholding != "" {
+		t.Errorf("the saved entry changed: %+v", e)
+	}
+	b, s := newBook(t)
+	e.SeriesID = s.ID
+	b.Entries = append(b.Entries, e)
+	if a := b.Audit(); len(a) != 0 {
+		t.Errorf("an old entry must audit clean: %v", a)
+	}
+	raw, err := json.Marshal(e)
+	if err != nil || strings.Contains(string(raw), "cwt") || strings.Contains(string(raw), "withholding") || strings.Contains(string(raw), "netPayable") {
+		t.Errorf("saving it again must not add fields: %s %v", raw, err)
 	}
 }

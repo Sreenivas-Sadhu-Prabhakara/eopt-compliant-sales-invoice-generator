@@ -165,6 +165,15 @@ func csvCell(s string) string {
 	return s
 }
 
+// lineOrBlank leaves the withholding columns empty for a number with no
+// withholding line, so "no line" is not read as "nought withheld".
+func lineOrBlank(m Money, withheld bool) string {
+	if !withheld {
+		return ""
+	}
+	return m.String()
+}
+
 // WriteCSV writes the register for a period, one row per serial number, with
 // the breakdown of each invoice. Cancelled and spoiled numbers are listed with
 // nought amounts so the run of numbers in the file has no holes.
@@ -173,6 +182,7 @@ func (b *Book) WriteCSV(w io.Writer, from, to Date) error {
 	rows := [][]string{{
 		"title", "authority_no", "number", "date", "status", "buyer", "buyer_tin", "buyer_address",
 		"vatable_sales", "vat", "zero_rated_sales", "vat_exempt_sales", "total_due", "reason",
+		"less_creditable_withholding_tax", "net_amount_payable",
 	}}
 	for _, s := range b.Series {
 		for _, e := range b.entries(s.ID) {
@@ -183,11 +193,12 @@ func (b *Book) WriteCSV(w io.Writer, from, to Date) error {
 			if e.Status != Issued {
 				t = Totals{}
 			}
+			withheld := e.Status == Issued && e.Withholding == WithholdingYes
 			rows = append(rows, []string{
 				s.Title, csvCell(s.AuthorityNo), csvCell(s.Format(e.Number)), string(e.Date), string(e.Status),
 				csvCell(e.Buyer.Name), e.Buyer.TIN, csvCell(e.Buyer.Address),
 				t.VatableSales.String(), t.VAT.String(), t.ZeroRatedSales.String(), t.ExemptSales.String(), t.TotalDue.String(),
-				csvCell(e.Reason),
+				csvCell(e.Reason), lineOrBlank(t.CWT, withheld), lineOrBlank(t.NetPayable, withheld),
 			})
 		}
 	}

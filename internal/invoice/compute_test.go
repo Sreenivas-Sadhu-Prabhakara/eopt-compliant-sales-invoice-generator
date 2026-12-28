@@ -25,7 +25,8 @@ func line(t *testing.T, desc, qty, price string, cat Category) Line {
 
 func wantTotals(t *testing.T, got Totals, vatable, vat, zero, exempt, due string) {
 	t.Helper()
-	want := Totals{money(t, vatable), money(t, vat), money(t, zero), money(t, exempt), money(t, due), got.VATRate}
+	want := Totals{VatableSales: money(t, vatable), VAT: money(t, vat), ZeroRatedSales: money(t, zero),
+		ExemptSales: money(t, exempt), TotalDue: money(t, due), VATRate: got.VATRate}
 	if got != want {
 		t.Errorf("totals = vatable %s, VAT %s, zero %s, exempt %s, due %s; want %s, %s, %s, %s, %s",
 			got.VatableSales, got.VAT, got.ZeroRatedSales, got.ExemptSales, got.TotalDue, vatable, vat, zero, exempt, due)

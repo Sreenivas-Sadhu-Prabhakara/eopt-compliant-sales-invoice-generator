@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
 <title>EOPT-Compliant Sales Invoice Generator (PH) · Open MSME</title>
-<meta name="description" content="A free, single-binary tool that issues Philippine Sales Invoices with every field the National Internal Revenue Code requires after the Ease of Paying Taxes Act, breaks out the VAT the way the invoice must show it, and hands out the serial numbers of your authorised ATP or registered-system series in order, each used exactly once.">
+<meta name="description" content="A free, single-binary tool that issues Philippine Sales Invoices checked against the fields the National Internal Revenue Code and the BIR's invoicing rules list after the Ease of Paying Taxes Act, including the withholding line, breaks out the VAT the way the invoice must show it, and hands out the serial numbers of your authorised ATP or registered-system series in order, each used exactly once.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="assets/theme-init.js"></script>
 <link rel="stylesheet" href="assets/style.css">
@@ -30,7 +30,7 @@
     <p class="lede">Since the Ease of Paying Taxes Act the <strong>invoice</strong> is the principal document for goods and for services alike — the Official Receipt is no longer it. This tool prices each invoice to the centavo, breaks out the VAT the way the invoice has to show it, refuses to issue one with a required field missing, and hands out the numbers of your authorised series one at a time, in order, never twice.</p>
     <div class="who">
       <span class="pill">Small sellers and service providers with no registered accounting system</span>
-      <span class="pill reg">RA 11976 · NIRC Sec. 113 and 237 · RR 7-2024 · ATP / CAS</span>
+      <span class="pill reg">RA 11976 · NIRC Sec. 113 and 237 · RR 7-2024 · RR 6-2026 · ATP / CAS</span>
       <span class="pill">One binary, runs on your own machine</span>
     </div>
   </section>
@@ -40,7 +40,7 @@
     <h2>What it does</h2>
     <p>It does three jobs that an invoice pad and a spreadsheet do badly.</p>
 
-    <p><strong>It will not let an invoice out with a mandated field missing.</strong> Before anything is recorded, the draft is checked against the fields the Code requires an invoice to carry — the date of the transaction, the quantity, the unit cost and a description of the goods or the nature of the service, your own registered name, address and TIN with its branch code, and the buyer's name, address and TIN once the sale is one that needs them. Each finding says what to fix and names the rule it rests on. Anything marked <em>fix</em> blocks the invoice; warnings and notes do not.</p>
+    <p><strong>It will not let an invoice out with a mandated field missing.</strong> Before anything is recorded, the draft is checked against the fields the Code requires an invoice to carry — the date of the transaction, the quantity, the unit cost and a description of the goods or the nature of the service, your own registered name, address and TIN with its branch code, and the buyer's name, address and TIN once the sale is one that needs them; and from 16 October 2026, whether the buyer withholds tax. Each finding says what to fix and names the rule it rests on. Anything marked <em>fix</em> blocks the invoice; warnings and notes do not.</p>
 
     <p><strong>It gets the VAT breakdown right.</strong> A VAT invoice does not show one number. It shows the sale split into its VATable, zero-rated and VAT-exempt parts, the VAT as a separate item, and the total due with the VAT inside it. The tool works the VAT <em>once, on the sum of the taxable lines</em> — not line by line, which would let the printed VAT drift a centavo per line away from the rate times the printed VATable sales. You say whether the prices you type already include VAT; it takes the tax out of them or adds it on top, and the three sale figures plus the VAT always add up to the total exactly.</p>
 
@@ -74,7 +74,11 @@
     <p>Section 237, as amended by RA 11976, requires an invoice for each sale of merchandise or service, and raised the amount at which it becomes mandatory for a non-VAT seller to <strong>₱500</strong>, with provision for that figure to be adjusted to its present value. Below it, an invoice must still be issued if the buyer asks for one, and the day's uninvoiced sales must be covered by an invoice once they reach that amount together. The tool states this as a note on a small sale; it is not a blocker, because the obligation turns on facts the tool cannot see.</p>
 
     <h3>The VAT rate — Sec. 106 and 108</h3>
-    <p>Twelve per cent, on the gross selling price of goods and on the gross receipts from services. It is a parameter in the tool, not a constant in the arithmetic.</p>
+    <p>Twelve per cent, on the gross selling price of goods and on the gross sales of services. Since RA 11976, VAT on services is counted when billed, not when collected. It is a parameter in the tool, not a constant in the arithmetic.</p>
+
+    <h3>Tax withheld by the buyer — RR 6-2026</h3>
+    <p><strong>Revenue Regulations No. 6-2026</strong>, published on 1 October 2026 and in force from <strong>16 October 2026</strong>, require an invoice for a sale subject to creditable withholding tax to show that tax as a separate item (<a href="https://www.grantthornton.com.ph/insights/articles-and-updates1/tax-notes/bir-requires-creditable-withholding-tax-to-be-shown-separately-on-invoices/">Grant Thornton, 21 October 2026</a>). <strong>Revenue Memorandum Circular No. 112-2026</strong> accepts the wordings <em>Less: Withholding Tax</em>, <em>Less: Creditable Withholding Tax</em> or <em>Less: CWT</em>, and says no line is needed when the sale is not subject to withholding (<a href="https://www.sunstar.com.ph/cebu/tell-it-to-sunstar-bir-clarifies-the-presentation-of-creditable-withholding-tax-cwt-in-sales-invoices-and-provides-transitory-compliance-guidelines">SunStar, 3 November 2026</a>; <a href="https://conventuslaw.com/report/philippines-bir-clarifies-rules-on-separate-presentation-of-cwt-in-invoices/">Conventus Law, 11 November 2026</a>).</p>
+    <p>For an invoice dated from 16 October 2026 the tool asks whether the buyer withholds, and will not issue it until you answer. If yes, you type the rate the buyer gives you; the invoice prints <em>Less: Creditable Withholding Tax</em> on the sale without VAT and the net amount payable. The total amount due does not change. If a buyer turns out to withhold after the invoice went out, the seller corrects it with a credit memo, which this tool does not issue.</p>
 
     <h3>Where the serial numbers come from — ATP and registered systems</h3>
     <p>Principal invoices are either printed by a <strong>BIR-accredited printer under an Authority to Print</strong> — the regime set out in <strong>Revenue Regulations No. 18-2012</strong>, which is also where the serial range, the printer's details and the printer's accreditation number at the foot of the page come from — or they come out of a <strong>system the taxpayer has registered with the Bureau</strong>, for which the BIR issues an acknowledgement certificate. The tool asks which, records the authority number and its date, and keeps the printer's details with the series so a reprint carries them.</p>
@@ -132,7 +136,7 @@ go test ./...</pre>
       </div>
       <div class="feat">
         <h3>Printable invoice sheet</h3>
-        <p>The whole document laid out as it should read — seller, buyer, lines, VAT breakdown, the <em>VAT-exempt</em> and <em>zero-rated</em> labels, the ATP and printer footnote — and it prints clean.</p>
+        <p>The whole document laid out as it should read — seller, buyer, lines, VAT breakdown, the <em>VAT-exempt</em> and <em>zero-rated</em> labels, the withholding line and net amount payable, the ATP and printer footnote — and it prints clean.</p>
       </div>
       <div class="feat">
         <h3>Register and CSV</h3>
@@ -155,6 +159,7 @@ go test ./...</pre>
       <p><strong>VAT rate — 12%.</strong> NIRC sections 106 and 108.</p>
       <p><strong>Buyer's details required from ₱1,000.</strong> NIRC section 113(B)(4), for a sale to a VAT-registered purchaser. Editable because thresholds in the Code are revisited, and because the tool cannot know when that has happened.</p>
       <p><strong>Invoice mandatory from ₱500.</strong> NIRC section 237 as amended by RA 11976, which raised it from the long-standing ₱100 and provides for the figure to be adjusted to its present value. The adjusted figure, when it is set, will not be announced to this tool; change it here.</p>
+      <p><strong>No withholding rate is assumed.</strong> The rate on an invoice is the one the buyer gives you, one rate on the whole sale without VAT. Whether a buyer must withhold, and at what rate, turns on the buyer and the kind of payment, which the tool cannot see.</p>
       <p><strong>Low-series warning at 50 numbers left.</strong> This tool's own convention, not anybody's rule. Far enough out to get a new booklet printed.</p>
       <p><strong>The non-VAT legend.</strong> RR 18-2012 on the receipts and invoices of non-VAT taxpayers. A switch, not a constant, because the wording required of a non-VAT document has changed before.</p>
       <p><strong>No penalty figures at all.</strong> The Code's compromise penalties for a missing or defective invoice are assessed by the Bureau against the facts, and we found no figure we could state as <em>your</em> exposure. The tool does not price non-compliance; it prevents the common causes of it.</p>

@@ -319,8 +319,18 @@
           category: vatSeller() ? row.querySelector("td.c select").value : ""
         };
       }),
-      note: byId("d-note").value
+      note: byId("d-note").value,
+      withholding: byId("d-withholding").value,
+      cwtRate: byId("d-withholding").value === "yes" ? byId("d-cwt-rate").value : ""
     };
+  }
+
+  /* The withholding answer belongs to one buyer, so it is asked again when the
+     buyer changes. */
+  function clearWithholding() {
+    byId("d-withholding").value = "";
+    byId("d-cwt-rate").value = "";
+    byId("d-cwt-wrap").hidden = true;
   }
 
   function clearDraft() {
@@ -328,6 +338,7 @@
       byId(id).value = "";
     });
     byId("d-buyer-vat").checked = false;
+    clearWithholding();
     byId("d-date").value = state ? state.today : "";
     clear(byId("d-lines").querySelector("tbody"));
     addLine();
@@ -359,6 +370,10 @@
       if (totals.exemptSales !== "0.00") row("VAT-exempt sales", totals.exemptSales, "sub");
     }
     row("Total amount due", totals.totalDue, "total");
+    if (totals.netPayable) {
+      row(state.cwtLine.label, totals.cwt, "sub");
+      row("Net amount payable", totals.netPayable, "total");
+    }
   }
 
   function paintPreview() {
@@ -377,7 +392,7 @@
       list.appendChild(findingItem(f.level, f.message, f.basis));
     });
     if (!preview.blocked) {
-      list.appendChild(findingItem("pass", "Every field the rules require is filled in. This invoice will take number " + preview.numberText + ".", "NIRC Sec. 113 and 237, as amended by RA 11976"));
+      list.appendChild(findingItem("pass", "Nothing this tool checks for is missing. This invoice will take number " + preview.numberText + ".", "NIRC Sec. 113 and 237, as amended by RA 11976"));
     }
 
     lineRows().forEach(function (row, i) {
@@ -527,6 +542,10 @@
         if (t.exemptSales !== "0.00") row("VAT-exempt sales", t.exemptSales, "sub");
       }
       row("Total amount due", t.totalDue, "total");
+      if (e.withholding === "yes") {
+        row(state.cwtLine.label + " (" + e.cwtRate + "%)", t.cwt || "0.00", "sub");
+        row("Net amount payable", t.netPayable || t.totalDue, "total");
+      }
     }
     totals.appendChild(tbody);
     sheet.appendChild(totals);
@@ -562,6 +581,13 @@
     var holder = byId("sheet");
     clear(holder);
     holder.appendChild(sheetOf(resp));
+    var e = resp.entry, open = e.status === "issued" && !e.withholding && e.date >= state.cwtLine.from;
+    var note = byId("v-wh-note");
+    note.hidden = !open;
+    note.textContent = open ? "This invoice does not say whether the buyer withholds tax. Since " + state.cwtLine.from +
+      " an invoice for a sale subject to creditable withholding shows that tax on its own line. If this buyer does withhold, " +
+      "the seller corrects it with a credit memo, not by changing this invoice (Revenue Memorandum Circular No. 112-2026). " +
+      "This tool does not issue credit memos. This note is not printed." : "";
     byId("v-cancel-form").hidden = resp.entry.status !== "issued";
     byId("v-reason").value = "";
   }
@@ -841,6 +867,8 @@
   byId("draft").addEventListener("input", requestPreviewSoon);
   byId("draft").addEventListener("change", requestPreview);
   on("d-series", "change", requestPreview);
+  on("d-withholding", "change", function () { byId("d-cwt-wrap").hidden = byId("d-withholding").value !== "yes"; });
+  ["d-buyer-name", "d-buyer-tin"].forEach(function (id) { on(id, "change", clearWithholding); });
   on("d-add-line", "click", function () { addLine(); });
   on("d-issue", "click", issue);
   on("d-clear", "click", clearDraft);

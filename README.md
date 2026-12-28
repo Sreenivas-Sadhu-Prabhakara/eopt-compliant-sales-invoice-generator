@@ -1,7 +1,8 @@
 # EOPT-Compliant Sales Invoice Generator (PH)
 
-Issue Philippine **Sales Invoices** with every field the National Internal Revenue Code requires
-after the Ease of Paying Taxes Act, with the VAT broken out the way the invoice has to show it, and
+Issue Philippine **Sales Invoices** checked against the fields the National Internal Revenue Code,
+as amended by the Ease of Paying Taxes Act, and the BIR's invoicing regulations list — including,
+from 16 October 2026, the creditable withholding line — with the VAT broken out the way the invoice has to show it, and
 with the serial numbers of your authorised series handed out one at a time, in order, never twice.
 
 One Go binary, no dependencies outside the standard library, no network access, one JSON file on
@@ -21,7 +22,8 @@ spreadsheet do badly.
 **It will not let an invoice out with a mandated field missing.** Every draft is checked before a
 number is spent: the date of the transaction, the quantity, the unit cost and the description of the
 goods or nature of the service; your registered name, address and TIN with its branch code; and the
-buyer's name, address and TIN once the sale is one that needs them. Each finding names the rule it
+buyer's name, address and TIN once the sale is one that needs them; and, for an invoice dated from
+16 October 2026, whether the buyer withholds tax. Each finding names the rule it
 rests on. A finding marked *fix* blocks the invoice; warnings and notes do not.
 
 **It gets the VAT breakdown right.** The sale is split into its VATable, zero-rated and VAT-exempt
@@ -29,6 +31,8 @@ parts, with the VAT as a separate item and the total due with the VAT inside it.
 **once, on the sum of the taxable lines** — not line by line, which would let the printed VAT drift
 a centavo per line from the rate times the printed VATable sales. Prices may be typed VAT-inclusive
 or VAT-exclusive; either way the three sale figures plus the VAT add up to the total exactly.
+When the buyer withholds creditable tax, the invoice shows **"Less: Creditable Withholding Tax"** at
+the rate the buyer gives you, on the sale without VAT, and the **net amount payable** below it.
 
 **It controls the series.** You register the run of numbers you are authorised to use. From then on
 the tool issues the next number and only the next number: never outside the authorised range, never
@@ -62,7 +66,8 @@ Print, where the arithmetic is done by hand and the only record of the series is
 | **NIRC s. 113(B)(3)** | Date of the transaction, quantity, unit cost and description of the goods or nature of the service. Each one is a blocker if it is missing. |
 | **NIRC s. 113(B)(4)** | For a sale of **₱1,000 or more to a VAT-registered purchaser**, the buyer's name, address and TIN become mandatory — and only then. Below the threshold, or to a non-VAT buyer, a walk-in sale needs none of them. Editable figure. |
 | **NIRC s. 237**, as amended by RA 11976 | An invoice for each sale, mandatory from **₱500** for a non-VAT seller, with provision for that figure to be adjusted to its present value. Stated as a note on a smaller sale, not a blocker: the obligation turns on facts the tool cannot see. Editable figure. |
-| **NIRC ss. 106 and 108** | VAT at **12%** on the gross selling price of goods and gross receipts from services. A parameter, not a constant. |
+| **NIRC ss. 106 and 108** | VAT at **12%** on the gross selling price of goods and on gross sales of services — since RA 11976, counted when billed, not when collected. A parameter, not a constant. |
+| **RR 6-2026** (published 1 October 2026, in force **16 October 2026**; [Grant Thornton, 21 October 2026](https://www.grantthornton.com.ph/insights/articles-and-updates1/tax-notes/bir-requires-creditable-withholding-tax-to-be-shown-separately-on-invoices/)) and **RMC 112-2026** ([SunStar, 3 November 2026](https://www.sunstar.com.ph/cebu/tell-it-to-sunstar-bir-clarifies-the-presentation-of-creditable-withholding-tax-cwt-in-sales-invoices-and-provides-transitory-compliance-guidelines); [Conventus Law, 11 November 2026](https://conventuslaw.com/report/philippines-bir-clarifies-rules-on-separate-presentation-of-cwt-in-invoices/)) | An invoice for a sale subject to creditable withholding tax shows that tax as a separate item, worded "Less: Withholding Tax", "Less: Creditable Withholding Tax" or "Less: CWT". For an invoice dated from 16 October 2026 the tool blocks until you say whether the buyer withholds; if yes, it prints "Less: Creditable Withholding Tax" and the net amount payable, and both go into the CSV. Earlier invoices are not asked. |
 | **RR 18-2012** (Authority to Print) | A series may be declared as ATP-printed: the authority number and date, the serial range, and the printer's name, TIN, address and accreditation number are kept with the series and printed in the footnote. |
 | **RR 18-2012**, non-VAT documents | The legend *THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX* is printed while you are non-VAT. A switch, defaulting to on — confirm it is still asked of you. |
 | Registered computerised system | The alternative series source: the acknowledgement certificate's control number and date. The tool warns that **it** is not the registered system — see below. |
@@ -109,6 +114,11 @@ to a temporary file in the same directory and are renamed into place, with owner
 so an interrupted write cannot corrupt what you already had. Back it up by copying that one file.
 Keep **one file per branch**: a branch has its own TIN branch code and its own series.
 
+A file saved before 22 December 2026 opens unchanged and its invoices print as they were issued. One
+dated from 16 October 2026 shows a note on screen, not on the print, that it does not say whether the
+buyer withholds. The register CSV has two new last columns, `less_creditable_withholding_tax` and
+`net_amount_payable`, empty where an invoice has no withholding line.
+
 Money never touches a binary float. Amounts are integer **centavos**, quantities integer
 thousandths, rates integer hundredths of a per cent, and all three cross the wire as decimal
 *strings*, so nothing on the way can turn ₱0.10 into 0.09999999.
@@ -134,6 +144,13 @@ thousandths, rates integer hundredths of a per cent, and all three cross the wir
   the sale qualifies rests on your own supporting documents, which no tool can read.
 - **It prices no penalties.** Compromise penalties for a missing or defective invoice are assessed
   against the facts; the tool does not state an exposure it cannot know.
+- **One withholding rate per invoice**, on the whole sale without VAT, typed from what the buyer
+  tells you. The tool does not decide whether a buyer must withhold or at what rate; that turns on
+  the buyer and the kind of payment. Bill parts withheld at different rates, or not at all, on
+  separate invoices.
+- **It issues no credit memos.** If a buyer turns out to withhold after the invoice went out, the
+  seller corrects it with a credit memo, not by changing the invoice (RMC 112-2026, as summarised by
+  [Conventus Law, 11 November 2026](https://conventuslaw.com/report/philippines-bir-clarifies-rules-on-separate-presentation-of-cwt-in-invoices/)).
 - **It is not a bookkeeping system.** No inventory, no receivables, no payments, no collections, no
   withholding certificates, no payroll. It issues invoices and keeps the register of serial numbers.
 - **No multi-user access and no audit of who typed what.** One person, one machine, one file.

@@ -86,6 +86,13 @@ type stateResponse struct {
 	Series       []invoice.Usage `json:"series"`
 	Audit        []string        `json:"audit"`
 	NonVATLegend string          `json:"nonVatLegendText"`
+	CWTLine      cwtLine         `json:"cwtLine"`
+}
+
+// cwtLine is the rule on the withholding line of an invoice, for the interface.
+type cwtLine struct {
+	From  invoice.Date `json:"from"`
+	Label string       `json:"label"`
 }
 
 func (s *Server) state() stateResponse {
@@ -95,6 +102,7 @@ func (s *Server) state() stateResponse {
 		Defaults:     invoice.DefaultParams(),
 		Titles:       invoice.Titles(),
 		NonVATLegend: invoice.NonVATLegendText,
+		CWTLine:      cwtLine{From: invoice.CWTLineFrom, Label: invoice.CWTLineLabel},
 	}
 	s.store.Read(func(b *invoice.Book) {
 		out.Seller = b.Seller

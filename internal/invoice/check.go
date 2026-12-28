@@ -28,6 +28,18 @@ const (
 	BasisVATInvoice = "NIRC Sec. 113(B), as amended by RA 11976 · RR 7-2024"
 	BasisInvoice    = "NIRC Sec. 237, as amended by RA 11976 · RR 7-2024"
 	BasisControl    = "Series control of this tool"
+	BasisCWTLine    = "RR 6-2026 · RMC 112-2026"
+)
+
+// The withholding line. From CWTLineFrom an invoice for a sale subject to
+// creditable withholding tax shows that tax as a separate item: Revenue
+// Regulations No. 6-2026, published 1 October 2026 and in force fifteen days
+// later, and Revenue Memorandum Circular No. 112-2026, which accepts the
+// wordings "Less: Withholding Tax", "Less: Creditable Withholding Tax" and
+// "Less: CWT". Source: https://www.grantthornton.com.ph/insights/articles-and-updates1/tax-notes/bir-requires-creditable-withholding-tax-to-be-shown-separately-on-invoices/
+const (
+	CWTLineFrom  Date = "2026-10-16"
+	CWTLineLabel      = "Less: Creditable Withholding Tax"
 )
 
 // Params are the figures the rules turn on. They ship at the published values
@@ -127,6 +139,9 @@ func Prepare(seller Seller, p Params, d Draft) Prepared {
 		lines[i] = l
 	}
 	d.Lines = lines
+	if d.Withholding != WithholdingYes {
+		d.CWTRate = 0 // a rate typed before the answer changed to no is not kept
+	}
 
 	// ---- the seller ----
 	switch {
@@ -166,6 +181,23 @@ func Prepare(seller Seller, p Params, d Draft) Prepared {
 		default:
 			add(Block, field, BasisVATInvoice, "Line %d has an unknown VAT category %q.", n, l.Category)
 		}
+	}
+
+	// ---- tax withheld by the buyer ----
+	switch d.Withholding {
+	case WithholdingNo:
+	case WithholdingYes:
+		if d.CWTRate <= 0 || d.CWTRate > 5000 {
+			add(Block, "withholding", BasisCWTLine, "Type the rate the buyer withholds at, more than 0%% and no more than 50%%, such as 2.")
+		}
+	case "":
+		if d.Date.Valid() && d.Date >= CWTLineFrom {
+			add(Block, "withholding", BasisCWTLine,
+				"Say whether the buyer withholds tax from this payment. Since %s an invoice for a sale subject to creditable withholding shows that tax on its own line. For a walk-in buyer who has not said they withhold, choose No.",
+				CWTLineFrom)
+		}
+	default:
+		add(Block, "withholding", BasisControl, "%q is not an answer to whether the buyer withholds tax: use yes or no.", d.Withholding)
 	}
 
 	amounts, totals := Compute(d, seller.VATRegistered, p.VATRate)

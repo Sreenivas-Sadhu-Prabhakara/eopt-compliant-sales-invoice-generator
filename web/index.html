@@ -88,6 +88,22 @@
       </div>
       <p class="check vatonly"><label><input type="checkbox" id="d-buyer-vat"> The buyer is VAT-registered <span class="hint">name, address and TIN then become mandatory from ₱<span id="d-threshold"></span> up</span></label></p>
 
+      <h3 class="sub">Tax withheld by the buyer</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="d-withholding">Does the buyer withhold tax from this payment? <span class="hint">ask them; if yes, it is printed on its own line</span></label>
+          <select id="d-withholding">
+            <option value="">Choose yes or no</option>
+            <option value="no">No</option>
+            <option value="yes">Yes, creditable withholding tax</option>
+          </select>
+        </div>
+        <div class="field" id="d-cwt-wrap" hidden>
+          <label for="d-cwt-rate">Rate they withhold <span class="hint">the rate the buyer gives you, on the sale without VAT</span></label>
+          <div class="inp has-suf"><input type="text" id="d-cwt-rate" inputmode="decimal" maxlength="6" placeholder="such as 2"><span class="suf">%</span></div>
+        </div>
+      </div>
+
       <h3 class="sub">Goods sold or services rendered</h3>
       <p class="check vatonly"><label><input type="checkbox" id="d-inclusive" checked> The prices I type already include VAT</label></p>
       <div tabindex="0" class="tablewrap">
@@ -130,6 +146,7 @@
 
   <!-- ───────── one invoice ───────── -->
   <section class="card panel" id="panel-view" hidden>
+    <p class="note" id="v-wh-note" hidden></p>
     <div id="sheet"></div>
     <div class="btnrow">
       <button class="btn primary" type="button" id="v-print">Print</button>
