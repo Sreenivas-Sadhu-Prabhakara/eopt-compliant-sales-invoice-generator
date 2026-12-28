@@ -26,7 +26,7 @@
 
   <section class="hero">
     <p class="eyebrow">Tax &amp; compliance · Philippines</p>
-    <h1>Sales invoices with every mandated field, and a serial series that cannot repeat itself</h1>
+    <h1>Sales invoices checked for the mandated fields, and a serial series that cannot repeat itself</h1>
     <p class="lede">Since the Ease of Paying Taxes Act the <strong>invoice</strong> is the principal document for goods and for services alike — the Official Receipt is no longer it. This tool prices each invoice to the centavo, breaks out the VAT the way the invoice has to show it, refuses to issue one with a required field missing, and hands out the numbers of your authorised series one at a time, in order, never twice.</p>
     <div class="who">
       <span class="pill">Small sellers and service providers with no registered accounting system</span>
@@ -82,7 +82,7 @@
 
     <h3>Where the serial numbers come from — ATP and registered systems</h3>
     <p>Principal invoices are either printed by a <strong>BIR-accredited printer under an Authority to Print</strong> — the regime set out in <strong>Revenue Regulations No. 18-2012</strong>, which is also where the serial range, the printer's details and the printer's accreditation number at the foot of the page come from — or they come out of a <strong>system the taxpayer has registered with the Bureau</strong>, for which the BIR issues an acknowledgement certificate. The tool asks which, records the authority number and its date, and keeps the printer's details with the series so a reprint carries them.</p>
-    <p>The <strong>non-VAT legend</strong> the tool can print, <em>THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX</em>, comes from RR 18-2012's rules on the receipts and invoices of non-VAT taxpayers. It is a switch, defaulting to on while you are non-VAT, because what a non-VAT invoice must say has moved more than once; confirm it is still asked of you.</p>
+    <p>The <strong>non-VAT legend</strong> the tool can print, <em>THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX</em>, is carried over from RR 18-2012. RR 7-2024 s. 8, as amended by RR 11-2024, requires it on supplementary documents such as official receipts (<a href="https://ngcp.ph/Attachment-Uploads/2024-2024-07-25-08-58-59.07.05_Customer%20Bulletin%20No_42_EOPT-BIR-RRs0711-2024.pdf">NGCP customer bulletin 42, July 2024</a>; <a href="https://kpmg.com/ph/en/insights/2024/06/special-intax-june-2024-issue-1-volume-1.html">KPMG, June 2024</a>); the sources read do not say whether a non-VAT <em>invoice</em> must still carry it. It is a switch, defaulting to on while you are non-VAT; it is not a statement that the law requires it on an invoice, so confirm it with your RDO.</p>
 
     <h2>The honest limit: this tool is not registered with the BIR</h2>
     <div class="note">
@@ -116,7 +116,7 @@ go test ./...</pre>
     <div class="featgrid">
       <div class="feat">
         <h3>Pre-issue field check</h3>
-        <p>Every mandated field checked before a number is spent, each finding naming the rule behind it. Blockers stop the invoice; warnings and notes are yours to judge.</p>
+        <p>The mandated fields the tool knows of, the withholding line among them, checked before a number is spent, each finding naming the rule behind it. Blockers stop the invoice; warnings and notes are yours to judge.</p>
       </div>
       <div class="feat">
         <h3>VAT worked once, not per line</h3>
@@ -161,7 +161,7 @@ go test ./...</pre>
       <p><strong>Invoice mandatory from ₱500.</strong> NIRC section 237 as amended by RA 11976, which raised it from the long-standing ₱100 and provides for the figure to be adjusted to its present value. The adjusted figure, when it is set, will not be announced to this tool; change it here.</p>
       <p><strong>No withholding rate is assumed.</strong> The rate on an invoice is the one the buyer gives you, one rate on the whole sale without VAT. Whether a buyer must withhold, and at what rate, turns on the buyer and the kind of payment, which the tool cannot see.</p>
       <p><strong>Low-series warning at 50 numbers left.</strong> This tool's own convention, not anybody's rule. Far enough out to get a new booklet printed.</p>
-      <p><strong>The non-VAT legend.</strong> RR 18-2012 on the receipts and invoices of non-VAT taxpayers. A switch, not a constant, because the wording required of a non-VAT document has changed before.</p>
+      <p><strong>The non-VAT legend.</strong> Carried over from RR 18-2012; RR 7-2024 as amended by RR 11-2024 requires it on supplementary documents, and no source read says whether a non-VAT invoice must still carry it. A switch, defaulting to on.</p>
       <p><strong>No penalty figures at all.</strong> The Code's compromise penalties for a missing or defective invoice are assessed by the Bureau against the facts, and we found no figure we could state as <em>your</em> exposure. The tool does not price non-compliance; it prevents the common causes of it.</p>
       <p><strong>No transitional deadline is hard-coded.</strong> The dates for converting and consuming already-printed OR booklets under RR 7-2024 were extended at least once. Rather than ship a date that may already have passed or moved, the tool ships none and points you at your revenue district office.</p>
       <p><strong>No TIN validation beyond its shape.</strong> Nine digits, with a three- or five-digit branch code, grouped as it is printed. Whether a TIN was issued to the person named is something only the BIR can answer, and the tool does not pretend to.</p>
